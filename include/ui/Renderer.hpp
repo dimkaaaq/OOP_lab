@@ -17,7 +17,7 @@ enum class ViewMode {
 
 class Renderer {
 public:
-    void Render(const World& world, const Vision& vision, ViewMode mode);
+    void Render(const World& world, const Vision& vision, ViewMode mode, int current_level);
     void RenderResult(bool player_won);
     void ClearScreen();
     std::string CellSymbol(const Field& field, int x, int y);

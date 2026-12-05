@@ -21,6 +21,7 @@ void EntityController::UpdateVision() {
 }
 
 int EntityController::PlayerTurn() {
+    world_.RemoveDeadEnemies();
     Robot& player = world_.GetPlayer();
     player.ProcessStatusesStart(); 
 
@@ -29,6 +30,24 @@ int EntityController::PlayerTurn() {
 
     if (cmd == Commands::ToggleView) {
         return -1;
+    }
+    if (cmd == Commands::ExitToMenu) {
+        std::cout << "\nВы уверены, что хотите выйти в главное меню? (Да/Нет): ";
+        
+        std::string answer;
+        std::cin.ignore(10000, '\n'); 
+        std::getline(std::cin, answer);
+
+        if (answer == "Да" || answer == "да" || answer == "Yes" || answer == "yes" || answer == "y") {
+            return -2;
+        } else {
+            std::cout << "Возвращаемся в игру...\n";
+            return 0;
+        }
+    }
+    if (cmd == Commands::SaveGame) {
+        std::cout << "[i] Сохранение игры...\n";
+        return -3;
     }
     if (cmd == Commands::Inventory) {
         Robot& p = world_.GetPlayer();
@@ -164,15 +183,9 @@ bool EntityController::GetDelta(Commands dir, int& dx, int& dy) {
         case Commands::Left:    dx = -1; return true;
         case Commands::Right:   dx = 1;  return true;
 
-        case Commands::Ability1: return false; 
-        case Commands::Ability2: return false;
-        case Commands::Ability3: return false;
-        case Commands::Ability4: return false;
-        case Commands::Invalid: return false;
-        case Commands::ToggleView: return false;
-        case Commands::Inventory: return false;
+        default:
+            return false;
     }
-    return false;
 }
 
 bool EntityController::CanStep(const Field& field, int x, int y, int steps_left, int& cost) const {

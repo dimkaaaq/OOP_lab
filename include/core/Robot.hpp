@@ -35,6 +35,7 @@ public:
     void IncreaseMaxHealth(int new_max_health);
     void IncreaseDamage(int value);
     void IncreaseSpeed(int value);
+    void SetRank(int r) { rank_ = r; }
 
     void Interact(Robot& target, int heal_value);
 

@@ -2,6 +2,8 @@
 #include "core/Field.hpp"
 #include "core/Robot.hpp"
 #include <stdexcept>
+#include <algorithm>
+
 
 World::World(Field& field) : field_(field) {}
 
@@ -77,4 +79,20 @@ void World::ClearEnemies() {
         positions_.erase(enemy);
     }
     enemies_.clear();
+}
+
+
+void World::RemoveDeadEnemies() {
+    enemies_.erase(
+        std::remove_if(enemies_.begin(), enemies_.end(),
+    [](Robot* enemy) { return !enemy->IsAlive(); }),
+    enemies_.end()
+    );
+    for (auto it = positions_.begin(); it != positions_.end(); ) {
+        if (!it->first->IsAlive()) {
+            it = positions_.erase(it);
+        } else {
+            ++it;
+        }
+    }
 }

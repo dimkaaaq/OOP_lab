@@ -11,8 +11,7 @@ bool RandomLevelGenerator::HasNextLevel() const {
 
 void RandomLevelGenerator::GenerateLevel(Field& field, std::vector<Robot*>& enemies) {
     currentLevel_++;
-
-    field = Field::GenerateField();
+    field.Regenerate();
 
     enemies.clear();
 
@@ -24,4 +23,16 @@ void RandomLevelGenerator::GenerateLevel(Field& field, std::vector<Robot*>& enem
 
 int RandomLevelGenerator::GetCurrentLevelIndex() const {
     return currentLevel_;
+}
+
+std::vector<std::pair<int, int>> RandomLevelGenerator::GetEnemyPositions() const {
+    return {};
+}
+
+std::pair<int, int> RandomLevelGenerator::GetPlayerStartPosition() const {
+    return {0, 0}; 
+}
+
+void RandomLevelGenerator::SetLevel(int level) {
+    currentLevel_ = level;
 }

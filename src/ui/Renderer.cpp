@@ -8,16 +8,16 @@
 #include "core/World.hpp"
 #include "core/Cell.hpp"
 #include "statuses/IStatus.hpp"
+#include "levels/RandomLevelGenerator.hpp"
 
 std::string Renderer::CellSymbol(const Field& field, int x, int y) {
     const Cell& cell = field.GetCell(x, y);
     for (const auto& status : cell.GetStatuses()) {
         std::string name = status->GetName();
-        //std::string name = status->GetName();
-        //if (name == "Shield")   return "S ";
-        //if (name == "Burn")     return "! ";
-        //if (name == "Slow")     return "% ";
-        //if (name == "Overload") return "? ";
+        if (name == "Shield")   return "S ";
+        if (name == "Burn")     return "! ";
+        if (name == "Slow")     return "% ";
+        if (name == "Overload") return "? ";
         if (name == "Loot") return "$ ";
         return "? ";
     }
@@ -31,7 +31,7 @@ std::string Renderer::CellSymbol(const Field& field, int x, int y) {
     return ". "; // Обычная клетка
 }
 
-void Renderer::Render(const World& world, const Vision& vision, ViewMode mode) {
+void Renderer::Render(const World& world, const Vision& vision, ViewMode mode, int current_level) {
     const Field& field = world.GetField();
     const Robot& player = world.GetPlayer();
     const std::vector<Robot*>& enemies = world.GetEnemies();
@@ -44,7 +44,7 @@ void Renderer::Render(const World& world, const Vision& vision, ViewMode mode) {
 
     std::cout << "+";
     for (int x = 0; x < field.GetWidth(); x++) std::cout << "--";
-    std::cout << "+" << pad << "=== PLAYER STATS ===\n";
+    std::cout << "+" << pad << "LEVEL: " << current_level << "\n";
 
     for (int y = field.GetHeight() - 1; y >= 0; y--) {
         std::cout << "|";
@@ -93,18 +93,19 @@ void Renderer::Render(const World& world, const Vision& vision, ViewMode mode) {
         std::cout << "|" << pad;
 
         int row_index = field.GetHeight() - 1 - y;
-        
         if (row_index == 0) {
-            std::cout << "Health:   " << player.GetHealth() << " / " << player.GetMaxHealth() << " HP";
+            std::cout << "=== PLAYER STATS ===";
         } else if (row_index == 1) {
-            std::cout << "Damage:   " << player.GetDamage() << " DMG";
+            std::cout << "Health:   " << player.GetHealth() << " / " << player.GetMaxHealth() << " HP";
         } else if (row_index == 2) {
-            std::cout << "Rank:     " << player.GetRank() << " LVL";
+            std::cout << "Damage:   " << player.GetDamage() << " DMG";
         } else if (row_index == 3) {
-            std::cout << "Exp:      " << player.GetExp() << " / " << player.GetRequiredExp();
+            std::cout << "Rank:     " << player.GetRank() << " LVL";
         } else if (row_index == 4) {
-            std::cout << "Energy:   " << player.GetEnergy() << " / " << player.GetMaxEnergy();
+            std::cout << "Exp:      " << player.GetExp() << " / " << player.GetRequiredExp();
         } else if (row_index == 5) {
+            std::cout << "Energy:   " << player.GetEnergy() << " / " << player.GetMaxEnergy();
+        } else if (row_index == 6) {
             std::cout << "Statuses: ";
             bool has_status = false;
             if (player.HasStatus("Burn"))     { std::cout << "ГОРЕНИЕ "; has_status = true; }
@@ -112,19 +113,21 @@ void Renderer::Render(const World& world, const Vision& vision, ViewMode mode) {
             if (player.HasStatus("Shield"))   { std::cout << "ЩИТ " << player.GetShieldAmount() << " HP "; has_status = true; }
             if (player.HasStatus("Overload")) { std::cout << "ПЕРЕГРУЗКА "; has_status = true; }
             if (!has_status) std::cout << "None";
-        } else if (row_index == 6) {
-            std::cout << "Controls: WASD-move, 1-4-abilities";
         } else if (row_index == 7) {
+            std::cout << "Enemies left: " << world.GetEnemies().size();
+        } else if (row_index == 8) {
+            std::cout << "Controls: WASD-move, 1-4-abilities";
+        } else if (row_index == 9) {
             if (mode == ViewMode::HighlightEnemies) std::cout << "Interface: Подсветка врагов";
             else if (mode == ViewMode::HighlightObstacles) std::cout << "Interface: Подсветка стен";
             else if (mode == ViewMode::HighlightStatuses) std::cout << "Interface: Подсветка Статусов";
             else if (mode == ViewMode::Standard) std::cout << "Interface: Стандартная подсветка";
             else std::cout << "Interface: Монохром";
             
-        } else if (row_index == 8) {
+        } else if (row_index == 10) {
             std::cout << "----- INVENTORY -----";
-        } else if (row_index >= 9 && row_index < 9 + player.GetInventorySize()) {
-            int item_index = row_index - 9;
+        } else if (row_index >= 11 && row_index < 11 + player.GetInventorySize()) {
+            int item_index = row_index - 11;
             std::cout << item_index + 1 << ". " << player.GetItemName(item_index);
         }
         std::cout << "\n";

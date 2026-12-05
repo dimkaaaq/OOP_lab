@@ -1,5 +1,5 @@
 CXX = g++
-CXXFLAGS = -std=c++17 -Wall -Wextra -Wpedantic -Iinclude -Iinclude/core -Iinclude/abilities -Iinclude/statuses -Iinclude/items -Iinclude/levels -Iinclude/ui -Iinclude/input -finput-charset=UTF-8 -fexec-charset=UTF-8 
+CXXFLAGS = -std=c++17 -Wall -Wextra -Wpedantic -Iinclude -Iinclude/core -Iinclude/abilities -Iinclude/statuses -Iinclude/items -Iinclude/levels -Iinclude/ui -Iinclude/input -Iinclude/save -finput-charset=UTF-8 -fexec-charset=UTF-8 
 
 SRCS = $(wildcard src/*.cpp) \
        $(wildcard src/core/*.cpp) \
@@ -8,7 +8,8 @@ SRCS = $(wildcard src/*.cpp) \
        $(wildcard src/items/*.cpp) \
        $(wildcard src/levels/*.cpp) \
        $(wildcard src/ui/*.cpp) \
-       $(wildcard src/input/*.cpp)
+       $(wildcard src/input/*.cpp) \
+       $(wildcard src/save/*.cpp) 
 
 TARGET = build/game
 

@@ -2,7 +2,9 @@
 #define MENU_HPP
 
 enum class MenuChoice {
-    NewGame,
+    Campaign,
+    RandomMode,
+    EndlessGame,
     LoadGame,
     Exit, 
     Invalid
