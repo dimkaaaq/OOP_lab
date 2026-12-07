@@ -114,14 +114,12 @@ Cell& Field::GetCellRef(int x, int y) {
 }
 
 void Field::Regenerate() {
-    // Очищаем текущее поле - сбрасываем все клетки к дефолтному состоянию
     for (int y = 0; y < height_; ++y) {
         for (int x = 0; x < width_; ++x) {
-            grid_[y][x] = Cell(); // Сбрасываем клетку к дефолтному состоянию
+            grid_[y][x] = Cell();
         }
     }
-    
-    // Генерируем препятствия и разную проходимость
+
     std::random_device rd;
     std::mt19937 gen(rd());
     std::uniform_int_distribution<> chance(0, 99);
@@ -139,7 +137,6 @@ void Field::Regenerate() {
         }
     }
 
-    // Очищаем позиции для спавна
     RemoveObstacle(0, 0);
     SetPassability(0, 0, 1);
     RemoveObstacle(10, 12);
@@ -149,7 +146,7 @@ void Field::Regenerate() {
     RemoveObstacle(10, 13);
     SetPassability(10, 13, 1);
 
-    // Генерируем статусы на клетках
+
     std::uniform_int_distribution<> type_dist(0, 4);
     for (int y = 0; y < height_; ++y) {
         for (int x = 0; x < width_; ++x) {
