@@ -1,24 +1,14 @@
 #include <iostream>
-#include <vector>
+#include <fstream>
 
-#include "core/Field.hpp"
-#include "core/GameLoop.hpp"
+#include "ui/Menu.hpp"
+#include "ui/Renderer.hpp"
 #include "core/InputController.hpp"
-#include "core/Renderer.hpp"
-#include "core/Robot.hpp"
-#include "core/World.hpp"
+#include "core/Game.hpp"
 
-#include "abilities/HealAbility.hpp"
-#include "abilities/MeleeAbility.hpp"
-#include "abilities/RangeAbility.hpp"
-#include "abilities/TeleportAbility.hpp"
-
-#include "statuses/BurnStatus.hpp"
-#include "statuses/ShieldStatus.hpp"
-#include "statuses/SlowStatus.hpp"
-#include "statuses/OverloadStatus.hpp"
-
-#include <random>
+#include "levels/FileLevelGenerator.hpp"
+#include "levels/RandomLevelGenerator.hpp"
+#include "levels/EndlessLevelGenerator.hpp"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -37,36 +27,81 @@ int main() {
     SetConsoleMode(h, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
 #endif
 
-    Field field = Field::GenerateField();
-    
-    Robot player(1, 40, 10, 100, 100, 2);
-    Robot enemy1(2, 30, 8, 100, 100, 2);
-    Robot enemy2(2, 30, 8, 100, 100, 2);
-    Robot enemy3(2, 30, 8, 100, 100, 2);
-
-    World world(field);
-    world.AddPlayer(player, 0, 0);
-    world.AddEnemy(enemy1, 10, 12);
-    world.AddEnemy(enemy2, 19, 13);
-    world.AddEnemy(enemy3, 10, 13);
-
-    std::random_device rd;
-    std::mt19937 gen(rd());
-    std::uniform_int_distribution<> dist(0, 1);
-
-    for (Robot* enemy : world.GetEnemies()) {
-        if (dist(gen) == 0) {
-            enemy->AddAbility(std::make_shared<HealAbility>());
-        } else {
-            enemy->AddAbility(std::make_shared<TeleportAbility>(world));
-        }
-    }
-
-    Renderer renderer;
+    Menu menu;
     InputController input;
 
-    GameLoop game_loop(world, renderer, input);
-    game_loop.Start();
+    while (true) {
+        MenuChoice choice = menu.ShowMainMenu();
+
+        if (choice == MenuChoice::Exit) {
+            break;
+        } 
+        else if (choice == MenuChoice::Campaign) {
+            FileLevelGenerator generator("assets/level", 3);
+            Renderer renderer;
+            Game<FileLevelGenerator> game(generator, renderer, input, 1); // mode 1 - Campaign
+            game.Run();
+            
+            std::cout << "\nНажмите Enter, чтобы вернуться в меню...";
+            std::cin.get(); std::cin.get();
+        }
+        else if (choice == MenuChoice::RandomMode) {
+            RandomLevelGenerator generator(3);
+            Renderer renderer;
+            Game<RandomLevelGenerator> game(generator, renderer, input, 2); // mode 2 - Random
+            game.Run();
+            
+            std::cout << "\nНажмите Enter, чтобы вернуться в меню...";
+            std::cin.get(); std::cin.get();
+        }
+        else if (choice == MenuChoice::EndlessGame) {
+            EndlessLevelGenerator generator;
+            Renderer renderer;
+            Game<EndlessLevelGenerator> game(generator, renderer, input, 3); // mode 3 - Endless
+            game.Run();
+            
+            std::cout << "\nНажмите Enter, чтобы вернуться в меню...";
+            std::cin.get(); std::cin.get();
+        }
+        else if (choice == MenuChoice::LoadGame) {
+            // Читаем режим из файла сохранения
+            std::ifstream file("assets/save.txt");
+            int savedMode = 1;
+            std::string line;
+            while (std::getline(file, line)) {
+                if (line.find("GameMode:") == 0) {
+                    savedMode = std::stoi(line.substr(9));
+                    break;
+                }
+            }
+            file.close();
+
+            Renderer renderer;
+
+            if (savedMode == 1) {
+                FileLevelGenerator generator("assets/level", 3);
+                Game<FileLevelGenerator> game(generator, renderer, input, 1);
+                if (game.LoadGame("assets/save.txt")) game.Run();
+            } 
+            else if (savedMode == 2) {
+                RandomLevelGenerator generator(3);
+                Game<RandomLevelGenerator> game(generator, renderer, input, 2);
+                if (game.LoadGame("assets/save.txt")) game.Run();
+            }
+            else if (savedMode == 3) {
+                EndlessLevelGenerator generator;
+                Game<EndlessLevelGenerator> game(generator, renderer, input, 3);
+                if (game.LoadGame("assets/save.txt")) game.Run();
+            }
+
+            std::cout << "\nНажмите Enter, чтобы вернуться в меню...";
+            std::cin.get(); std::cin.get();
+        }
+        else {
+            std::cout << "\nНеверный выбор. Нажмите Enter...";
+            std::cin.get(); std::cin.get();
+        }
+    }
 
     return 0;
 }

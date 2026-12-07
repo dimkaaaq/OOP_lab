@@ -2,6 +2,8 @@
 #include "core/Field.hpp"
 #include "core/Robot.hpp"
 #include <stdexcept>
+#include <algorithm>
+
 
 World::World(Field& field) : field_(field) {}
 
@@ -12,11 +14,20 @@ void World::AddPlayer(Robot& player, int x, int y) {
     if (!field_.CanMoveTo(x, y)) {
         throw std::invalid_argument("Player cannot spawn on an obstacle");
     }
-    if (GetRobotAt(x, y) != nullptr) {
-        throw std::invalid_argument("Cell is already occupied");
+
+    if (player_ == nullptr) {
+        if (GetRobotAt(x, y) != nullptr) {
+            throw std::invalid_argument("Cell is already occupied");
+        }
+        player_ = &player;
+        positions_[&player] = {x, y};
+    } 
+    else if (player_ == &player) {
+        MoveRobot(&player, x, y);
+    } 
+    else {
+        throw std::invalid_argument("Another player already exists in the world");
     }
-    player_ = &player;
-    positions_[&player] = {x, y};
 }
 
 void World::AddEnemy(Robot& enemy, int x, int y) {
@@ -61,4 +72,27 @@ Robot* World::GetRobotAt(int x, int y) const {
         }
     }
     return nullptr;
+}
+
+void World::ClearEnemies() {
+    for (Robot* enemy : enemies_) {
+        positions_.erase(enemy);
+    }
+    enemies_.clear();
+}
+
+
+void World::RemoveDeadEnemies() {
+    enemies_.erase(
+        std::remove_if(enemies_.begin(), enemies_.end(),
+    [](Robot* enemy) { return !enemy->IsAlive(); }),
+    enemies_.end()
+    );
+    for (auto it = positions_.begin(); it != positions_.end(); ) {
+        if (!it->first->IsAlive()) {
+            it = positions_.erase(it);
+        } else {
+            ++it;
+        }
+    }
 }

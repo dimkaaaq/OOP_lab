@@ -15,6 +15,7 @@ public:
     void SetPassability(int value) { if (value >= 1) passability_ = value; }
 
     void AddStatus(std::shared_ptr<IStatus> status);
+    void ClearStatuses() { statuses_.clear(); }
     const std::vector<std::shared_ptr<IStatus>>& GetStatuses() const;
     void RemoveRandomStatus();
 

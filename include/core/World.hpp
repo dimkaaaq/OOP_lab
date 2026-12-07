@@ -15,7 +15,8 @@ public:
     void AddPlayer(Robot& player, int x, int y);
     void AddEnemy(Robot& enemy, int x, int y);
 
-    Field& GetField() const { return field_; }
+    const Field& GetField() const { return field_; }
+    Field& GetField() { return field_; }
     Robot& GetPlayer() const { return *player_; }
     const std::vector<Robot*>& GetEnemies() const { return enemies_; }
 
@@ -24,7 +25,8 @@ public:
     void MoveRobot(Robot* robot, int x, int y);
 
     Robot* GetRobotAt(int x, int y) const;
-
+    void ClearEnemies();
+    void RemoveDeadEnemies();
 private:
     Field& field_;
     Robot* player_ = nullptr;

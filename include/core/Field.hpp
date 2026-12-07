@@ -20,6 +20,7 @@ public:
     void SetPassability(int x, int y, int value);
     static Field GenerateField();
     Cell& GetCellRef(int x, int y);
+    void Regenerate();
 private:
     static const int kMinSize = 3;
     static const int kMaxSize = 100;
